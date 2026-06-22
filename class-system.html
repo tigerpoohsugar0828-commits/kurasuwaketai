@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>クラス分けシステム</title>
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-light: #eef2ff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-800);
+      min-height: 100vh;
+    }
+
+    /* ─── Header ─── */
+    header {
+      background: white;
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      height: 60px;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow);
+    }
+    .logo {
+      width: 34px; height: 34px;
+      background: var(--primary);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    header h1 { font-size: 17px; font-weight: 700; }
+    .header-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .api-pill {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 12px; color: var(--gray-400);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot.ok { background: var(--success); }
+    .dot.off { background: var(--gray-300); }
+    .dot.spin { background: var(--warning); animation: blink 1s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    .settings-btn {
+      display: flex; align-items: center; gap: 6px;
+      padding: 7px 14px;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      background: white;
+      font-size: 13px; font-weight: 600;
+      color: var(--gray-600);
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .settings-btn:hover { background: var(--gray-50); border-color: var(--gray-300); color: var(--gray-800); }
+
+    /* ─── Container ─── */
+    .container { max-width: 1300px; margin: 0 auto; padding: 28px 20px; }
+
+    /* ─── Stats ─── */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: white;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 11px; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 6px; }
+    .stat-value { font-size: 28px; font-weight: 700; color: var(--gray-800); }
+    .stat-sub { font-size: 11px; color: var(--gray-400); margin-top: 3px; }
+
+    /* ─── Card ─── */
+    .card {
+      background: white;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .card-header h2 { font-size: 15px; font-weight: 700; }
+    .card-header .ml { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .tag {
+      font-size: 11.5px; font-weight: 600;
+      padding: 3px 10px; border-radius: 20px;
+    }
+    .tag-csv { background: #fef3c7; color: #92400e; }
+
+    .card-body { padding: 22px; }
+
+    /* ─── Drop Zone ─── */
+    .drop-zone {
+      border: 2px dashed var(--gray-300);
+      border-radius: var(--radius);
+      padding: 44px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+      background: var(--gray-50);
+    }
+    .drop-zone:hover, .drop-zone.over {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .drop-zone .dz-icon { font-size: 38px; margin-bottom: 10px; }
+    .drop-zone p { color: var(--gray-500); font-size: 13.5px; line-height: 1.6; }
+    .drop-zone strong { color: var(--primary); }
+
+    /* ─── Toolbar ─── */
+    .toolbar {
+      display: flex; align-items: center; gap: 10px;
+      margin: 16px 0 0;
+    }
+    .toolbar .spacer { flex: 1; }
+    .ts { font-size: 12px; color: var(--gray-400); }
+
+    /* ─── Buttons ─── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 18px; border: none; border-radius: 8px;
+      font-size: 13.5px; font-weight: 600;
+      cursor: pointer; transition: all .15s;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: white; color: var(--gray-700); border: 1px solid var(--gray-300); }
+    .btn-outline:hover { background: var(--gray-50); }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 7px; }
+    .btn-ghost { background: transparent; color: var(--gray-500); border: none; }
+    .btn-ghost:hover { color: var(--gray-800); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* ─── Table ─── */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      margin-top: 16px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead tr { background: var(--gray-50); }
+    th {
+      padding: 10px 13px; text-align: left;
+      font-size: 11.5px; font-weight: 600;
+      color: var(--gray-500);
+      border-bottom: 1px solid var(--gray-200);
+      white-space: nowrap;
+    }
+    th.priority-th {
+      background: #f5f3ff;
+      color: var(--primary);
+    }
+    td {
+      padding: 9px 13px;
+      border-bottom: 1px solid var(--gray-100);
+      color: var(--gray-700);
+      max-width: 180px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    td.priority-td { background: #faf9ff; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8f8fc; }
+
+    /* priority badges inside cells */
+    .p-val {
+      display: inline-block;
+      padding: 2px 8px; border-radius: 6px;
+      font-size: 12px; font-weight: 600;
+      max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .pv1 { background: #fef3c7; color: #92400e; }
+    .pv2 { background: #dbeafe; color: #1e40af; }
+    .pv3 { background: #d1fae5; color: #065f46; }
+    .pv4 { background: #ede9fe; color: #5b21b6; }
+    .pv5 { background: #fce7f3; color: #9d174d; }
+
+    /* ─── Empty State ─── */
+    .empty-state {
+      text-align: center; padding: 52px 24px;
+      color: var(--gray-400);
+    }
+    .empty-state .icon { font-size: 42px; margin-bottom: 12px; }
+    .empty-state p { font-size: 14px; }
+
+    /* ─── Settings Drawer ─── */
+    .drawer-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.45); z-index: 200;
+    }
+    .drawer-overlay.open { display: block; }
+
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: 460px; background: white;
+      overflow-y: auto;
+      box-shadow: -8px 0 32px rgba(0,0,0,.15);
+      transform: translateX(100%);
+      transition: transform .25s ease;
+      z-index: 201;
+      display: flex; flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 22px 24px 18px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex; align-items: center; gap: 10px;
+      position: sticky; top: 0; background: white; z-index: 10;
+    }
+    .drawer-header h3 { font-size: 16px; font-weight: 700; }
+    .drawer-header .close-btn {
+      margin-left: auto;
+      background: none; border: none;
+      font-size: 20px; cursor: pointer; color: var(--gray-400);
+      line-height: 1;
+    }
+    .drawer-header .close-btn:hover { color: var(--gray-700); }
+
+    .drawer-body { padding: 24px; flex: 1; }
+
+    .section {
+      margin-bottom: 28px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .section:last-of-type { border-bottom: none; margin-bottom: 0; }
+    .section-title {
+      font-size: 11px; font-weight: 700;
+      color: var(--gray-400); text-transform: uppercase; letter-spacing: .09em;
+      margin-bottom: 16px;
+    }
+    .section-note {
+      font-size: 12.5px; color: var(--gray-500); line-height: 1.65;
+      margin-bottom: 14px;
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label {
+      display: block; font-size: 12.5px; font-weight: 600;
+      color: var(--gray-600); margin-bottom: 5px;
+    }
+    .form-input {
+      width: 100%; padding: 9px 12px;
+      border: 1px solid var(--gray-300); border-radius: 7px;
+      font-size: 13px; color: var(--gray-800); background: white;
+      transition: border-color .15s;
+    }
+    .form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.1); }
+    .form-hint { font-size: 11.5px; color: var(--gray-400); margin-top: 4px; }
+
+    /* Priority rows */
+    .priority-rows { display: flex; flex-direction: column; gap: 10px; }
+    .priority-row { display: flex; align-items: center; gap: 10px; }
+    .priority-pill {
+      flex-shrink: 0; width: 72px; text-align: center;
+      padding: 5px 0; border-radius: 7px;
+      font-size: 12px; font-weight: 700;
+    }
+    .pp1 { background: #fef3c7; color: #92400e; }
+    .pp2 { background: #dbeafe; color: #1e40af; }
+    .pp3 { background: #d1fae5; color: #065f46; }
+    .pp4 { background: #ede9fe; color: #5b21b6; }
+    .pp5 { background: #fce7f3; color: #9d174d; }
+    .priority-select {
+      flex: 1; padding: 8px 10px;
+      border: 1px solid var(--gray-300); border-radius: 7px;
+      font-size: 13px; color: var(--gray-800); background: white;
+    }
+    .priority-select:focus { outline: none; border-color: var(--primary); }
+
+    /* Connection test */
+    .test-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+    .test-msg { font-size: 12px; }
+    .test-msg.ok { color: var(--success); }
+    .test-msg.err { color: var(--danger); }
+    .test-msg.loading { color: var(--warning); }
+
+    .drawer-footer {
+      padding: 18px 24px;
+      border-top: 1px solid var(--gray-100);
+      display: flex; justify-content: flex-end; gap: 10px;
+      position: sticky; bottom: 0; background: white;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════ Header ════════ -->
+<header>
+  <div class="logo">🎓</div>
+  <h1>クラス分けシステム</h1>
+  <div class="header-right">
+    <div class="api-pill">
+      <span class="dot off" id="api-dot"></span>
+      <span id="api-text">API未設定</span>
+    </div>
+    <button class="settings-btn" onclick="openDrawer()">⚙️ 管理者設定</button>
+  </div>
+</header>
+
+<!-- ════════ Main ════════ -->
+<div class="container">
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-label">読み込み生徒数</div>
+      <div class="stat-value" id="stat-students">—</div>
+      <div class="stat-sub">Lステップ CSV から</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">空きクラス数</div>
+      <div class="stat-value" id="stat-classes">—</div>
+      <div class="stat-sub">講師シートから自動取得</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">マッチング済み</div>
+      <div class="stat-value" id="stat-matched">—</div>
+      <div class="stat-sub">今回のセッション</div>
+    </div>
+  </div>
+
+  <!-- CSV Card -->
+  <div class="card">
+    <div class="card-header">
+      <span style="font-size:20px;">👥</span>
+      <h2>生徒一覧</h2>
+      <span class="tag tag-csv">📥 Lステップ CSV</span>
+      <div class="ml">
+        <button class="btn btn-outline btn-sm" id="clear-btn" onclick="clearStudents()" style="display:none;">🗑 クリア</button>
+        <button class="btn btn-primary btn-sm" id="match-btn" onclick="runMatching()" style="display:none;">🎯 マッチング実行</button>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <!-- Drop zone -->
+      <div class="drop-zone" id="drop-zone"
+        onclick="document.getElementById('csv-input').click()"
+        ondragover="onDragOver(event)"
+        ondragleave="onDragLeave(event)"
+        ondrop="onDrop(event)">
+        <div class="dz-icon">📂</div>
+        <p><strong>クリックしてCSVを選択</strong>、またはここにドラッグ＆ドロップ</p>
+        <p style="margin-top:6px;font-size:12px;color:var(--gray-400);">Lステップからエクスポートした .csv ファイル（UTF-8）</p>
+      </div>
+      <input type="file" id="csv-input" accept=".csv" style="display:none;" onchange="onFileSelect(event)" />
+
+      <!-- Toolbar -->
+      <div class="toolbar" id="csv-toolbar" style="display:none;">
+        <span class="ts" id="csv-ts"></span>
+        <div class="spacer"></div>
+        <span class="ts" id="csv-meta"></span>
+      </div>
+
+      <!-- Table -->
+      <div id="student-wrap">
+        <div class="empty-state">
+          <div class="icon">📋</div>
+          <p>Lステップからエクスポートした CSV をアップロードしてください</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- ════════ Settings Drawer ════════ -->
+<div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+
+  <div class="drawer-header">
+    <span style="font-size:20px;">⚙️</span>
+    <h3>管理者設定</h3>
+    <button class="close-btn" onclick="closeDrawer()">✕</button>
+  </div>
+
+  <div class="drawer-body">
+
+    <!-- Section 1: API Key -->
+    <div class="section">
+      <div class="section-title">Google Sheets API</div>
+      <div class="form-group">
+        <label class="form-label">APIキー</label>
+        <input type="password" class="form-input" id="api-key-input" placeholder="AIza..." />
+        <p class="form-hint">Google Cloud Console で発行したAPIキー</p>
+      </div>
+    </div>
+
+    <!-- Section 2: Instructor Sheet -->
+    <div class="section">
+      <div class="section-title">講師の空き状況シート</div>
+      <div class="form-group">
+        <label class="form-label">スプレッドシートID</label>
+        <input type="text" class="form-input" id="inst-sheet-id" placeholder="例: 15kwixp3wNhYP9VJ..." />
+        <p class="form-hint">URLの /d/〜/edit の間の文字列</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label">シート名（タブ名）</label>
+        <input type="text" class="form-input" id="inst-sheet-name" placeholder="例: 26年6月" />
+      </div>
+      <div class="test-row">
+        <button class="btn btn-outline btn-sm" onclick="testConnection()">🔗 接続テスト</button>
+        <span class="test-msg" id="test-msg"></span>
+      </div>
+    </div>
+
+    <!-- Section 3: Priority Settings -->
+    <div class="section">
+      <div class="section-title">優先度設定</div>
+      <p class="section-note">
+        マッチング時に重視する項目を優先度順に選んでください。<br>
+        候補はクラス分け管理シートの列タイトルです。
+      </p>
+      <div class="priority-rows">
+        <div class="priority-row">
+          <span class="priority-pill pp1">第1優先</span>
+          <select class="priority-select" id="p1"><option value="">── 選択 ──</option></select>
+        </div>
+        <div class="priority-row">
+          <span class="priority-pill pp2">第2優先</span>
+          <select class="priority-select" id="p2"><option value="">── 選択 ──</option></select>
+        </div>
+        <div class="priority-row">
+          <span class="priority-pill pp3">第3優先</span>
+          <select class="priority-select" id="p3"><option value="">── 選択 ──</option></select>
+        </div>
+        <div class="priority-row">
+          <span class="priority-pill pp4">第4優先</span>
+          <select class="priority-select" id="p4"><option value="">── 選択 ──</option></select>
+        </div>
+        <div class="priority-row">
+          <span class="priority-pill pp5">第5優先</span>
+          <select class="priority-select" id="p5"><option value="">── 選択 ──</option></select>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /drawer-body -->
+
+  <div class="drawer-footer">
+    <button class="btn btn-outline" onclick="closeDrawer()">キャンセル</button>
+    <button class="btn btn-primary" onclick="saveSettings()">💾 保存して閉じる</button>
+  </div>
+
+</div><!-- /drawer -->
+
+<script>
+// ═══════════════════════════════════════════════
+//  クラス分け管理シートの列タイトル（優先度の候補）
+// ═══════════════════════════════════════════════
+const PRIORITY_CANDIDATES = [
+  '対応完了', 'LINE登録名', 'システム表示名', '個別メモ',
+  '流入経路_英語', 'アポインター', 'クローザー',
+  'クラス名（講師名）', 'コース名',
+  '夜講義参加', '昼講義参加',
+  '入会のきっかけ', '都道府県', '生年月日', 'MBTI', '職業', '契約種別',
+  'Discord運営入室', 'Discordクラスチャット入室',
+  '講師クラス連絡', 'プログラム送付', 'Lステクラス名入力'
+];
+
+const PRIORITY_CLASSES = ['pv1','pv2','pv3','pv4','pv5'];
+
+// ─── State ──────────────────────────────────────
+const S = {
+  apiKey:         '',
+  instSheetId:    '',
+  instSheetName:  '',
+  priorities:     ['','','','',''],  // p1〜p5
+  students:       [],   // [[header...], [row...], ...]
+  instructors:    [],   // [[header...], [row...], ...]
+  matchResults:   null, // {rowIdx: {cols: [val,val,...]} }
+};
+
+// ─── Boot ───────────────────────────────────────
+function init() {
+  S.apiKey        = ls('cs_api_key')       || '';
+  S.instSheetId   = ls('cs_inst_id')       || '';
+  S.instSheetName = ls('cs_inst_name')     || '';
+  for (let i = 0; i < 5; i++) {
+    S.priorities[i] = ls('cs_p' + (i+1)) || '';
+  }
+
+  // Build priority dropdowns
+  for (let i = 1; i <= 5; i++) {
+    const sel = document.getElementById('p' + i);
+    PRIORITY_CANDIDATES.forEach(col => {
+      const opt = document.createElement('option');
+      opt.value = col; opt.textContent = col;
+      if (col === S.priorities[i-1]) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+
+  updateApiDot();
+
+  // Restore CSV from session
+  const saved = sessionStorage.getItem('cs_rows');
+  if (saved) {
+    S.students = JSON.parse(saved);
+    const ts = sessionStorage.getItem('cs_ts') || '';
+    showToolbar(ts);
+    renderTable();
+    setStat('stat-students', S.students.length - 1);
+  }
+
+  // Fetch instructor data in background
+  if (S.apiKey && S.instSheetId) fetchInstructors(true);
+}
+
+// ─── Helpers ────────────────────────────────────
+function ls(k, v) {
+  if (v !== undefined) { localStorage.setItem(k, v); return v; }
+  return localStorage.getItem(k) || '';
+}
+function setStat(id, val) {
+  document.getElementById(id).textContent = (val === '—' || val === null || val === undefined) ? '—' : String(val);
+}
+function esc(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function updateApiDot() {
+  const dot  = document.getElementById('api-dot');
+  const text = document.getElementById('api-text');
+  if (S.apiKey) { dot.className='dot ok'; text.textContent='API接続済み'; }
+  else           { dot.className='dot off'; text.textContent='API未設定'; }
+}
+
+// ─── Drawer ─────────────────────────────────────
+function openDrawer() {
+  document.getElementById('api-key-input').value  = S.apiKey;
+  document.getElementById('inst-sheet-id').value  = S.instSheetId;
+  document.getElementById('inst-sheet-name').value = S.instSheetName;
+  for (let i = 1; i <= 5; i++) {
+    document.getElementById('p' + i).value = S.priorities[i-1];
+  }
+  document.getElementById('test-msg').textContent = '';
+  document.getElementById('drawer-overlay').classList.add('open');
+  document.getElementById('drawer').classList.add('open');
+}
+function closeDrawer() {
+  document.getElementById('drawer-overlay').classList.remove('open');
+  document.getElementById('drawer').classList.remove('open');
+}
+function saveSettings() {
+  S.apiKey        = document.getElementById('api-key-input').value.trim();
+  S.instSheetId   = document.getElementById('inst-sheet-id').value.trim();
+  S.instSheetName = document.getElementById('inst-sheet-name').value.trim();
+  for (let i = 1; i <= 5; i++) {
+    S.priorities[i-1] = document.getElementById('p' + i).value;
+    ls('cs_p' + i, S.priorities[i-1]);
+  }
+  ls('cs_api_key',   S.apiKey);
+  ls('cs_inst_id',   S.instSheetId);
+  ls('cs_inst_name', S.instSheetName);
+  updateApiDot();
+  closeDrawer();
+
+  // Re-fetch & re-render with new priorities
+  if (S.apiKey && S.instSheetId) fetchInstructors(true);
+  if (S.students.length > 0) {
+    S.matchResults = null;
+    renderTable();
+  }
+}
+
+// ─── Connection Test ────────────────────────────
+async function testConnection() {
+  const apiKey = document.getElementById('api-key-input').value.trim() || S.apiKey;
+  const id     = document.getElementById('inst-sheet-id').value.trim();
+  const name   = document.getElementById('inst-sheet-name').value.trim();
+  const msgEl  = document.getElementById('test-msg');
+
+  if (!apiKey) { msgEl.className='test-msg err'; msgEl.textContent='❌ APIキーが未入力です'; return; }
+  if (!id)     { msgEl.className='test-msg err'; msgEl.textContent='❌ シートIDが未入力です'; return; }
+
+  msgEl.className='test-msg loading'; msgEl.textContent='接続中…';
+  const url = sheetUrl(id, name || 'Sheet1', apiKey);
+
+  try {
+    const res  = await fetch(url);
+    const data = await res.json();
+    if (data.error) {
+      msgEl.className='test-msg err'; msgEl.textContent='❌ ' + data.error.message;
+    } else {
+      const rows = data.values || [];
+      msgEl.className='test-msg ok'; msgEl.textContent=`✅ 接続OK（${rows.length}行）`;
+    }
+  } catch(e) {
+    msgEl.className='test-msg err'; msgEl.textContent='❌ ネットワークエラー';
+  }
+}
+
+// ─── Fetch Instructors ──────────────────────────
+function sheetUrl(id, name, key) {
+  return `https://sheets.googleapis.com/v4/spreadsheets/${id}/values/${encodeURIComponent(name)}?key=${key}`;
+}
+async function fetchInstructors(silent = false) {
+  if (!S.apiKey || !S.instSheetId) return;
+  const name = S.instSheetName || 'Sheet1';
+  try {
+    const res  = await fetch(sheetUrl(S.instSheetId, name, S.apiKey));
+    const data = await res.json();
+    if (!data.error && data.values) {
+      S.instructors = data.values;
+      const avail = countAvail(data.values);
+      setStat('stat-classes', avail);
+    }
+  } catch(e) { if (!silent) console.error(e); }
+}
+function countAvail(rows) {
+  if (rows.length < 2) return 0;
+  const hdrs = rows[0];
+  const ri   = hdrs.findIndex(h => h === '残り');
+  if (ri < 0) return rows.length - 1;
+  return rows.slice(1).filter(r => parseInt(r[ri] || '0') > 0).length;
+}
+
+// ─── CSV Upload ─────────────────────────────────
+function onDragOver(e) { e.preventDefault(); document.getElementById('drop-zone').classList.add('over'); }
+function onDragLeave()  { document.getElementById('drop-zone').classList.remove('over'); }
+function onDrop(e) {
+  e.preventDefault();
+  document.getElementById('drop-zone').classList.remove('over');
+  if (e.dataTransfer.files[0]) processCSV(e.dataTransfer.files[0]);
+}
+function onFileSelect(e) { if (e.target.files[0]) processCSV(e.target.files[0]); }
+
+function processCSV(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    const rows = parseCSV(e.target.result);
+    if (rows.length < 2) { alert('データが見つかりませんでした'); return; }
+    S.students     = rows;
+    S.matchResults = null;
+    sessionStorage.setItem('cs_rows', JSON.stringify(rows));
+    const ts = new Date().toLocaleString('ja-JP');
+    sessionStorage.setItem('cs_ts', ts);
+    showToolbar(ts);
+    setStat('stat-students', rows.length - 1);
+    setStat('stat-matched', '—');
+    document.getElementById('clear-btn').style.display = '';
+    document.getElementById('match-btn').style.display = '';
+    renderTable();
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function parseCSV(text) {
+  return text.trim().split(/\r?\n/).map(line => {
+    const out = []; let cur = '', q = false;
+    for (const c of line) {
+      if (c === '"')            { q = !q; }
+      else if (c === ',' && !q) { out.push(cur.trim()); cur = ''; }
+      else                      { cur += c; }
+    }
+    out.push(cur.trim());
+    return out;
+  });
+}
+
+function clearStudents() {
+  S.students = []; S.matchResults = null;
+  sessionStorage.removeItem('cs_rows'); sessionStorage.removeItem('cs_ts');
+  document.getElementById('clear-btn').style.display = 'none';
+  document.getElementById('match-btn').style.display = 'none';
+  document.getElementById('csv-toolbar').style.display = 'none';
+  document.getElementById('csv-input').value = '';
+  setStat('stat-students', '—');
+  setStat('stat-matched',  '—');
+  document.getElementById('student-wrap').innerHTML = `
+    <div class="empty-state">
+      <div class="icon">📋</div>
+      <p>Lステップからエクスポートした CSV をアップロードしてください</p>
+    </div>`;
+}
+
+function showToolbar(ts) {
+  document.getElementById('csv-toolbar').style.display = 'flex';
+  document.getElementById('csv-ts').textContent   = '読み込み: ' + ts;
+  document.getElementById('csv-meta').textContent = (S.students[0]?.length || 0) + '列';
+}
+
+// ─── Render Table ───────────────────────────────
+function renderTable() {
+  if (!S.students || S.students.length < 2) return;
+
+  const headers  = S.students[0];
+  const rows     = S.students.slice(1);
+  const activePriorities = S.priorities.filter(p => p);
+  const hasMatch = S.matchResults !== null;
+
+  // Build <th>
+  let ths = headers.map(h => `<th>${esc(h)}</th>`).join('');
+  if (activePriorities.length > 0) {
+    activePriorities.forEach((col, i) => {
+      ths += `<th class="priority-th">第${i+1}優先<br><small style="font-weight:400;opacity:.8;">${esc(col)}</small></th>`;
+    });
+  }
+
+  // Build <tr>
+  const trs = rows.map((row, ri) => {
+    let tds = headers.map((_, ci) => {
+      const v = row[ci] ?? '';
+      return `<td title="${esc(v)}">${esc(v)}</td>`;
+    }).join('');
+
+    if (activePriorities.length > 0) {
+      activePriorities.forEach((col, pi) => {
+        // Find matching column in CSV
+        const ci  = headers.findIndex(h => normalize(h) === normalize(col));
+        const val = ci >= 0 ? (row[ci] ?? '') : '';
+        const cls = PRIORITY_CLASSES[pi];
+        const display = val === '' ? '<span style="color:var(--gray-300);">—</span>'
+                                   : `<span class="p-val ${cls}">${esc(val)}</span>`;
+        tds += `<td class="priority-td">${display}</td>`;
+      });
+    }
+
+    return `<tr>${tds}</tr>`;
+  }).join('');
+
+  document.getElementById('student-wrap').innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead><tr>${ths}</tr></thead>
+        <tbody>${trs}</tbody>
+      </table>
+    </div>`;
+}
+
+// ─── Matching ───────────────────────────────────
+async function runMatching() {
+  const activePriorities = S.priorities.filter(p => p);
+  if (activePriorities.length === 0) {
+    alert('設定から優先度を1つ以上設定してください。');
+    openDrawer();
+    return;
+  }
+
+  // Fetch instructor data if needed
+  if (S.instructors.length === 0) {
+    if (!S.apiKey || !S.instSheetId) {
+      alert('管理者設定で講師シートのAPIキーとIDを設定してください。');
+      openDrawer();
+      return;
+    }
+    await fetchInstructors();
+  }
+
+  const btn = document.getElementById('match-btn');
+  btn.disabled = true; btn.textContent = '⏳ 処理中…';
+
+  const studentHeaders   = S.students[0];
+  const students         = S.students.slice(1);
+  const instHeaders      = S.instructors[0] || [];
+  const instRows         = S.instructors.slice(1);
+
+  // Find 残り column
+  const remainIdx = instHeaders.findIndex(h => /残り|空き/.test(h));
+
+  // Available classes only
+  const available = instRows.filter(r => {
+    if (remainIdx < 0) return true;
+    return parseInt(r[remainIdx] || '0') > 0;
+  });
+
+  S.matchResults = {};
+  let matched = 0;
+
+  students.forEach((sRow, si) => {
+    if (available.length === 0) return;
+
+    // Score each available class
+    const scored = available.map(cls => {
+      let score = 0;
+      activePriorities.forEach(col => {
+        const sci = studentHeaders.findIndex(h => normalize(h) === normalize(col));
+        const ici = instHeaders.findIndex(h => normalize(h) === normalize(col));
+        const sv  = sci >= 0 ? String(sRow[sci] || '').trim()  : '';
+        const iv  = ici >= 0 ? String(cls[ici]  || '').trim()  : '';
+        if (sv && iv && isMatch(sv, iv)) score++;
+      });
+      return { cls, score };
+    });
+
+    scored.sort((a, b) => b.score - a.score);
+    if (scored[0]) {
+      S.matchResults[si] = scored[0];
+      matched++;
+    }
+  });
+
+  setStat('stat-matched', matched);
+  btn.disabled = false; btn.textContent = '🎯 マッチング実行';
+  renderTable();
+}
+
+function isMatch(a, b) {
+  a = a.toLowerCase(); b = b.toLowerCase();
+  return a === b || a.includes(b) || b.includes(a)
+      || (a === 'true' && b !== '' && b !== '0')
+      || (a === '1'    && b !== '' && b !== '0');
+}
+
+function normalize(s) {
+  return String(s).replace(/[\s　]/g,'').toLowerCase();
+}
+
+// ─── Start ──────────────────────────────────────
+init();
+</script>
+</body>
+</html>
